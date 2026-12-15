@@ -582,3 +582,92 @@ tbody tr:hover { background: #f8f9fc; }
   .table-frame { margin-inline: 0; }
   table { min-width: 850px; }
 }
+
+/* Dialogs, feedback, and interaction states */
+body:has(dialog[open]) { overflow: hidden; }
+.application-dialog {
+  width: min(640px, calc(100% - 36px));
+  max-height: min(90dvh, 820px);
+  border-radius: 11px;
+  box-shadow: 0 28px 84px #101a2e38, 0 2px 8px #101a2e12;
+  overscroll-behavior: contain;
+}
+.dialog-shell { padding: 29px 32px 25px; }
+.dialog-header { align-items: flex-start; gap: 24px; padding-bottom: 21px; }
+.dialog-header > div { min-width: 0; }
+.dialog-header .eyebrow { margin-bottom: 8px; color: #586bdc; }
+.dialog-header h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.45px; }
+.dialog-header p:last-child { max-width: 440px; margin-top: 8px; line-height: 1.55; }
+.icon-button { width: 36px; height: 36px; border-radius: 7px; transition: border-color .15s ease, color .15s ease, background-color .15s ease; }
+.icon-button:hover { color: #283650; }
+.form-grid { column-gap: 18px; row-gap: 14px; padding-top: 22px; }
+.form-field label { min-height: 16px; margin-bottom: 7px; color: #4c5a73; font-size: 11px; font-weight: 650; }
+.form-field label > span:first-child:not(.optional-label) { color: #536dfe; }
+.optional-label { color: #818ba0; }
+.form-field input, .form-field select, .form-field textarea {
+  min-height: 42px;
+  padding: 10px 12px;
+  border-color: #d7dce6;
+  border-radius: 6px;
+  color: #24324d;
+  background: #fff;
+  font-size: 12px;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.form-field textarea { min-height: 88px; line-height: 1.55; }
+.form-field input:hover, .form-field select:hover, .form-field textarea:hover { border-color: #c4ccdc; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #7182f5; box-shadow: 0 0 0 3px #536dfe1c; }
+.form-field [aria-invalid="true"] { border-color: #b44e5b; background: #fffdfd; box-shadow: 0 0 0 2px #b44e5b12; }
+.field-error { color: #914451; font-size: 10px; line-height: 1.45; }
+.field-error:not(:empty) { min-height: 16px; padding-top: 4px; }
+.form-error { margin-top: 16px; padding: 11px 13px; border-radius: 6px; font-size: 11px; }
+.dialog-actions { gap: 10px; padding-top: 19px; }
+.dialog-actions .button { min-width: 122px; min-height: 41px; }
+.dialog-actions .button-secondary { background: #fffefa; }
+.dialog-actions .button-primary { background: #536dfe; }
+.dialog-actions .button-primary:hover { background: #4259e8; }
+.dialog-actions button:focus-visible, .icon-button:focus-visible { outline: 3px solid #7888ff; outline-offset: 2px; }
+.confirmation-dialog { width: min(460px, calc(100% - 36px)); border-radius: 11px; box-shadow: 0 28px 84px #101a2e38, 0 2px 8px #101a2e12; }
+.confirmation-shell { padding: 28px 29px 24px; }
+.confirmation-shell > .eyebrow { margin-bottom: 8px; color: #8a5158; }
+.confirmation-shell h2 { margin-bottom: 7px; font-size: 24px; line-height: 1.25; letter-spacing: -.35px; }
+.confirmation-copy { font-size: 12px; line-height: 1.55; }
+.delete-record-summary { gap: 5px; margin-top: 17px; padding: 14px 15px; border-radius: 6px; background: #f7f8fa; }
+.delete-record-summary strong { color: #24324d; font-size: 12px; }
+.delete-record-summary span { color: #68758b; font-size: 11px; }
+.confirmation-error { padding: 11px 13px; border-radius: 6px; }
+.confirmation-dialog .dialog-actions { margin-top: 19px; }
+.confirmation-dialog .button-secondary { min-height: 41px; }
+.confirmation-dialog .button-danger { min-height: 41px; border-color: #8e4651; background: #8e4651; }
+.confirmation-dialog .button-danger:hover { background: #773943; }
+.confirmation-dialog button:focus-visible { outline: 3px solid #7888ff; outline-offset: 2px; }
+.toast {
+  right: 24px;
+  bottom: 22px;
+  gap: 11px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px #18243d1c;
+  animation: toast-arrive .18s ease-out both;
+}
+.toast-check { width: 21px; height: 21px; }
+.loading-state { border-style: solid; border-color: #e0e4eb; background: #fbfbf9; }
+.loading-mark { border-color: #dfe3f2; border-top-color: #536dfe; }
+.error-state { border-style: solid; border-color: #ead6d9; border-radius: 7px; background: #fffafa; }
+.error-symbol { color: #914451; background: #f6e9eb; }
+.empty-state, .no-results-state { border-style: solid; }
+@keyframes toast-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 680px) {
+  .application-dialog, .confirmation-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); border-radius: 9px; }
+  .dialog-shell, .confirmation-shell { padding: 21px 19px 18px; }
+  .dialog-header { gap: 12px; padding-bottom: 17px; }
+  .dialog-header h2 { font-size: 23px; }
+  .form-grid { grid-template-columns: 1fr; row-gap: 11px; padding-top: 17px; }
+  .form-field-wide { grid-column: auto; }
+  .dialog-actions { position: sticky; bottom: -18px; padding: 14px 0 0; background: var(--paper); }
+  .dialog-actions .button { flex: 1; min-width: 0; }
+  .toast { right: 12px; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
