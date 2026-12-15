@@ -26,10 +26,17 @@ public final class DatabaseConnection {
                 isConfigured(configuredUrl) ? "environment" : "default",
                 isConfigured(configuredUser) ? "environment" : "default",
                 password != null && !password.isEmpty());
-        reportDriverAvailability();
 
         try {
+            Class.forName("com.mysql.cj.jdbc.Driver", true,
+                    DatabaseConnection.class.getClassLoader());
+            reportDriverAvailability();
             return DriverManager.getConnection(url, user, password);
+        } catch (ClassNotFoundException exception) {
+            SQLException sqlException = new SQLException("MySQL JDBC driver class is unavailable.", exception);
+            Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+            logExceptionChain(sqlException, visited, 0);
+            throw sqlException;
         } catch (SQLException exception) {
             Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
             logExceptionChain(exception, visited, 0);
