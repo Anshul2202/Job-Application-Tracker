@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class ApplicationServer {
-    private static final int PORT = 8080;
+    private static final int DEFAULT_PORT = 8080;
     private static final int MAX_REQUEST_BODY_BYTES = 64 * 1024;
     private static final String JSON_CONTENT_TYPE = "application/json; charset=UTF-8";
     private static final String APPLICATIONS_PATH = "/api/applications";
@@ -45,12 +45,30 @@ public class ApplicationServer {
     private final ApplicationService applicationService = new ApplicationService();
 
     public static void main(String[] args) throws IOException {
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
+        int port = configuredPort();
+        HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
         server.createContext("/", new ApplicationServer()::handleRequest);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(0)));
 
         server.start();
-        System.out.println("Job Application Tracker server is listening at http://localhost:" + PORT);
+        System.out.println("Job Application Tracker server is listening on 0.0.0.0:" + port);
+    }
+
+    private static int configuredPort() {
+        String configuredPort = System.getenv("PORT");
+        if (configuredPort == null || configuredPort.isBlank()) {
+            return DEFAULT_PORT;
+        }
+
+        try {
+            int port = Integer.parseInt(configuredPort);
+            if (port < 1 || port > 65535) {
+                throw new IllegalArgumentException("PORT must be between 1 and 65535.");
+            }
+            return port;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("PORT must be a valid integer.", exception);
+        }
     }
 
     private void handleRequest(HttpExchange exchange) throws IOException {

@@ -11,7 +11,7 @@ Career Ledger keeps application details and progress in one place. Record a role
 - Search company names and roles, filter by status, and sort by application date.
 - Review total, in-progress, and selected application counts.
 - Use form validation, inline errors, loading and empty states, and a confirmation dialog before deleting a record.
-- Serve the frontend and API from the same local Java server. The server binds to `127.0.0.1` and supports the configured local frontend development origin `http://127.0.0.1:5500` for CORS preflight requests.
+- Serve the frontend and API from the same Java server. The server binds to `0.0.0.0`, reads its port from `PORT`, and defaults to port `8080` for local development. It supports the configured local frontend development origin `http://127.0.0.1:5500` for CORS preflight requests.
 
 ## Tech stack
 
@@ -131,7 +131,19 @@ mvn org.codehaus.mojo:exec-maven-plugin:3.5.0:java `
   '-Dexec.classpathScope=runtime'
 ```
 
-The Exec plugin is invoked directly; it is not declared as a project dependency in `pom.xml`. Once the startup message appears, open **http://127.0.0.1:8080**. Stop the server with `Ctrl+C`.
+The Exec plugin version is declared in `pom.xml` and runs with the project's runtime dependencies. Once the startup message appears, open **http://127.0.0.1:8080**. Stop the server with `Ctrl+C`.
+
+### Railway deployment configuration
+
+`railway.toml` configures Railway to build with `mvn -B package`, start the application with Maven Exec, and use `/` as its health check. The server listens on `0.0.0.0` and reads Railway's `PORT` variable; when `PORT` is absent, it uses `8080`.
+
+Before deploying, add these variables to the Railway application service:
+
+- `DB_URL`: JDBC URL for the existing Railway MySQL database.
+- `DB_USER`: MySQL username.
+- `DB_PASSWORD`: MySQL password, stored only as a Railway service variable.
+
+The application does not create or migrate the database schema at startup. Ensure the approved `applications` table already exists before deploying. The repository configuration does not include credentials, and `.env.railway` remains Git-ignored.
 
 ## API reference
 
