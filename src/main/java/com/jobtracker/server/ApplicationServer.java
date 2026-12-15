@@ -44,7 +44,7 @@ public class ApplicationServer {
     private final ApplicationService applicationService = new ApplicationService();
 
     public static void main(String[] args) throws IOException {
-        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
         server.createContext("/", new ApplicationServer()::handleRequest);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(0)));
 
