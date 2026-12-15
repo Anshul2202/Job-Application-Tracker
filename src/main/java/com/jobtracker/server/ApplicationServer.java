@@ -14,6 +14,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -30,8 +31,6 @@ import java.util.Set;
 public class ApplicationServer {
     private static final int PORT = 8080;
     private static final String JSON_CONTENT_TYPE = "application/json; charset=UTF-8";
-    private static final String TEXT_CONTENT_TYPE = "text/plain; charset=UTF-8";
-    private static final String SUCCESS_MESSAGE = "Job Application Tracker - Server is running!";
     private static final String APPLICATIONS_PATH = "/api/applications";
     private static final String APPLICATION_ID_PATH = APPLICATIONS_PATH + "/";
     private static final String ALLOWED_ORIGIN = "http://127.0.0.1:5500";
@@ -86,13 +85,6 @@ public class ApplicationServer {
             return handlePreflight(exchange);
         }
 
-        if ("/".equals(path)) {
-            if ("GET".equals(method)) {
-                return textResponse(200, SUCCESS_MESSAGE);
-            }
-            return methodNotAllowed(exchange, "GET, OPTIONS");
-        }
-
         if (APPLICATIONS_PATH.equals(path)) {
             return handleApplicationsCollection(exchange, method);
         }
@@ -105,7 +97,56 @@ public class ApplicationServer {
             return handleApplication(exchange, method, parseId(idSegment));
         }
 
+        if ("/".equals(path) || path.startsWith("/css/") || path.startsWith("/js/")) {
+            return serveStaticResource(exchange, "GET, HEAD");
+        }
+
         return errorResponse(404, "Endpoint not found.");
+    }
+
+    private static HttpResponse serveStaticResource(HttpExchange exchange, String allowedMethods) {
+        String method = exchange.getRequestMethod();
+        if (!"GET".equals(method) && !"HEAD".equals(method)) {
+            return methodNotAllowed(exchange, allowedMethods + ", OPTIONS");
+        }
+
+        String requestPath = exchange.getRequestURI().getPath();
+        String resourcePath;
+        String contentType;
+        if ("/".equals(requestPath)) {
+            resourcePath = "/web/index.html";
+            contentType = "text/html; charset=UTF-8";
+        } else {
+            if (requestPath.indexOf('\\') >= 0 || requestPath.indexOf('\0') >= 0) {
+                return errorResponse(404, "Resource not found.");
+            }
+
+            String[] segments = requestPath.substring(1).split("/", -1);
+            for (String segment : segments) {
+                if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) {
+                    return errorResponse(404, "Resource not found.");
+                }
+            }
+
+            if (requestPath.startsWith("/css/") && requestPath.endsWith(".css")) {
+                resourcePath = "/web" + requestPath;
+                contentType = "text/css; charset=UTF-8";
+            } else if (requestPath.startsWith("/js/") && requestPath.endsWith(".js")) {
+                resourcePath = "/web" + requestPath;
+                contentType = "text/javascript; charset=UTF-8";
+            } else {
+                return errorResponse(404, "Resource not found.");
+            }
+        }
+
+        try (InputStream resource = ApplicationServer.class.getResourceAsStream(resourcePath)) {
+            if (resource == null) {
+                return errorResponse(404, "Resource not found.");
+            }
+            return new HttpResponse(200, resource.readAllBytes(), contentType);
+        } catch (IOException exception) {
+            return errorResponse(500, "Internal server error.");
+        }
     }
 
     private HttpResponse handleApplicationsCollection(HttpExchange exchange, String method)
@@ -227,16 +268,17 @@ public class ApplicationServer {
         return new HttpResponse(statusCode, responseBody, JSON_CONTENT_TYPE);
     }
 
-    private static HttpResponse textResponse(int statusCode, String body) {
-        return new HttpResponse(statusCode, body.getBytes(StandardCharsets.UTF_8), TEXT_CONTENT_TYPE);
-    }
-
     private static void sendResponse(HttpExchange exchange, HttpResponse response) throws IOException {
         if (response.contentType() != null) {
             exchange.getResponseHeaders().set("Content-Type", response.contentType());
         }
 
         if (response.statusCode() == 204) {
+            exchange.sendResponseHeaders(response.statusCode(), -1);
+            return;
+        }
+
+        if ("HEAD".equals(exchange.getRequestMethod())) {
             exchange.sendResponseHeaders(response.statusCode(), -1);
             return;
         }
