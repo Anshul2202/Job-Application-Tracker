@@ -2,5 +2,5 @@
 buildCommand = "mvn -B package"
 
 [deploy]
-startCommand = "mvn -B exec:java -Dexec.mainClass=com.jobtracker.server.ApplicationServer -Dexec.classpathScope=runtime"
+startCommand = "java -jar target/job-application-tracker-1.0.0.jar"
 healthcheckPath = "/"
