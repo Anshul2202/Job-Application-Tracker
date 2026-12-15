@@ -26,7 +26,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public class ApplicationServer {
@@ -176,8 +175,7 @@ public class ApplicationServer {
 
     private HttpResponse createApplication(HttpExchange exchange) throws IOException, SQLException {
         Application created = applicationService.createApplication(readApplication(exchange));
-        Optional<Application> savedApplication = applicationService.getApplicationById(created.getId());
-        return jsonResponse(201, savedApplication.orElse(created));
+        return jsonResponse(201, created);
     }
 
     private HttpResponse updateApplication(HttpExchange exchange, int id) throws IOException, SQLException {
