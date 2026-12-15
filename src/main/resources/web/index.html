@@ -78,6 +78,33 @@
             <span class="record-count" id="record-count">Loading records</span>
           </div>
 
+          <div class="application-filters" id="application-filters" hidden>
+            <label class="filter-search" for="application-search">
+              <span class="visually-hidden">Search company or role</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.6" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <input id="application-search" type="search" placeholder="Search company or role" autocomplete="off">
+            </label>
+            <label class="filter-select-wrap" for="status-filter">
+              <span class="visually-hidden">Filter by status</span>
+              <select class="filter-select" id="status-filter">
+                <option value="all">All statuses</option>
+                <option value="Applied">Applied</option>
+                <option value="OA">OA</option>
+                <option value="Interview">Interview</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </label>
+            <label class="filter-select-wrap" for="date-sort">
+              <span class="visually-hidden">Sort by application date</span>
+              <select class="filter-select" id="date-sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </label>
+            <button class="filter-reset" id="clear-filters" type="button">Clear filters</button>
+          </div>
+
           <div class="table-frame" id="table-frame" hidden>
             <table>
               <thead><tr><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Application date</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -92,6 +119,11 @@
             <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 17h32v23H8zM16 17v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4M8 25c9 4 23 4 32 0M21 27h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <h3>A clean slate</h3><p>Your applications will appear here as you build your search.</p>
             <button class="button button-secondary add-application-button" type="button">Add your first application</button>
+          </div>
+          <div class="state-panel no-results-state" id="no-results-state" role="status" aria-live="polite" hidden>
+            <h3>No matching applications</h3>
+            <p>Try another search or clear the filters to see every record.</p>
+            <button class="button button-secondary" id="clear-empty-filters" type="button">Clear filters</button>
           </div>
           <div class="state-panel error-state" id="error-state" role="alert" hidden>
             <span class="error-symbol" aria-hidden="true">!</span><div><h3>We couldn’t load your applications</h3><p id="error-message">Check that the tracker is running, then try again.</p></div>

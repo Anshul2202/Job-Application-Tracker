@@ -1,8 +1,15 @@
 const elements = {
   rows: document.querySelector('#application-rows'),
   table: document.querySelector('#table-frame'),
+  filters: document.querySelector('#application-filters'),
+  search: document.querySelector('#application-search'),
+  statusFilter: document.querySelector('#status-filter'),
+  dateSort: document.querySelector('#date-sort'),
+  clearFilters: document.querySelector('#clear-filters'),
+  clearEmptyFilters: document.querySelector('#clear-empty-filters'),
   loading: document.querySelector('#loading-state'),
   empty: document.querySelector('#empty-state'),
+  noResults: document.querySelector('#no-results-state'),
   error: document.querySelector('#error-state'),
   errorMessage: document.querySelector('#error-message'),
   count: document.querySelector('#record-count'),
@@ -55,6 +62,7 @@ let pendingDeleteApplication = null;
 let isDeleting = false;
 let deleteTargetMissing = false;
 let toastTimeout = null;
+let applications = [];
 
 function formatDate(value) {
   if (!value) return '—';
@@ -152,9 +160,49 @@ function setConnectionState(state) {
 function showState(state) {
   elements.loading.hidden = state !== 'loading';
   elements.empty.hidden = state !== 'empty';
+  elements.noResults.hidden = state !== 'no-results';
   elements.error.hidden = state !== 'error';
   elements.table.hidden = state !== 'table';
+  elements.filters.hidden = state !== 'table' && state !== 'no-results';
 }
+
+function renderApplications() {
+  const search = elements.search.value.trim().toLocaleLowerCase();
+  const status = elements.statusFilter.value;
+  const direction = elements.dateSort.value;
+  const visibleApplications = applications
+    .map((application, index) => ({ application, index }))
+    .filter(({ application }) => {
+      const matchesSearch = !search || `${application.company || ''} ${application.role || ''}`
+        .toLocaleLowerCase().includes(search);
+      const matchesStatus = status === 'all' || application.status === status;
+      return matchesSearch && matchesStatus;
+    })
+    .sort((left, right) => {
+      const comparison = String(left.application.applicationDate || '')
+        .localeCompare(String(right.application.applicationDate || ''));
+      const byDate = direction === 'newest' ? -comparison : comparison;
+      return byDate || left.index - right.index;
+    })
+    .map(({ application }) => application);
+
+  elements.rows.replaceChildren(...visibleApplications.map(createApplicationRow));
+  elements.count.textContent = `Showing ${visibleApplications.length} of ${applications.length} ${applications.length === 1 ? 'application' : 'applications'}`;
+  showState(visibleApplications.length === 0 ? 'no-results' : 'table');
+}
+
+function clearFilters() {
+  elements.search.value = '';
+  elements.statusFilter.value = 'all';
+  elements.dateSort.value = 'newest';
+  renderApplications();
+}
+
+elements.search.addEventListener('input', renderApplications);
+elements.statusFilter.addEventListener('change', renderApplications);
+elements.dateSort.addEventListener('change', renderApplications);
+elements.clearFilters.addEventListener('click', clearFilters);
+elements.clearEmptyFilters.addEventListener('click', clearFilters);
 
 async function loadApplications() {
   showState('loading');
@@ -170,16 +218,21 @@ async function loadApplications() {
       throw new Error(`Request failed with status ${response.status}`);
     }
 
-    const applications = await response.json();
-    if (!Array.isArray(applications)) {
+    const loadedApplications = await response.json();
+    if (!Array.isArray(loadedApplications)) {
       throw new Error('Unexpected response format');
     }
 
+    applications = loadedApplications;
     updateStatistics(applications);
-    elements.rows.replaceChildren(...applications.map(createApplicationRow));
-    elements.count.textContent = `${applications.length} ${applications.length === 1 ? 'record' : 'records'}`;
     setConnectionState('connected');
-    showState(applications.length === 0 ? 'empty' : 'table');
+    if (applications.length === 0) {
+      elements.count.textContent = '0 applications';
+      elements.rows.replaceChildren();
+      showState('empty');
+    } else {
+      renderApplications();
+    }
     return true;
   } catch {
     setConnectionState('error');
