@@ -13,6 +13,7 @@ import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -30,6 +31,7 @@ import java.util.Set;
 
 public class ApplicationServer {
     private static final int PORT = 8080;
+    private static final int MAX_REQUEST_BODY_BYTES = 64 * 1024;
     private static final String JSON_CONTENT_TYPE = "application/json; charset=UTF-8";
     private static final String APPLICATIONS_PATH = "/api/applications";
     private static final String APPLICATION_ID_PATH = APPLICATIONS_PATH + "/";
@@ -58,6 +60,8 @@ public class ApplicationServer {
         HttpResponse response;
         try {
             response = routeRequest(exchange);
+        } catch (RequestBodyTooLargeException exception) {
+            response = errorResponse(413, "Request body exceeds the 64 KiB limit.");
         } catch (IllegalArgumentException exception) {
             response = errorResponse(400, exception.getMessage());
         } catch (IOException exception) {
@@ -193,8 +197,9 @@ public class ApplicationServer {
     }
 
     private static Application readApplication(HttpExchange exchange) throws IOException {
+        byte[] requestBody = readRequestBody(exchange);
         try (InputStreamReader reader = new InputStreamReader(
-                exchange.getRequestBody(), StandardCharsets.UTF_8)) {
+                new ByteArrayInputStream(requestBody), StandardCharsets.UTF_8)) {
             Application application = GSON.fromJson(reader, Application.class);
             if (application == null) {
                 throw new IllegalArgumentException("Request body must contain an application JSON object.");
@@ -202,6 +207,32 @@ public class ApplicationServer {
             return application;
         } catch (JsonParseException exception) {
             throw new IllegalArgumentException("Malformed application JSON.", exception);
+        }
+    }
+
+    private static byte[] readRequestBody(HttpExchange exchange) throws IOException {
+        try (InputStream requestBody = exchange.getRequestBody()) {
+            String contentLength = exchange.getRequestHeaders().getFirst("Content-Length");
+            if (contentLength != null) {
+                if (!contentLength.matches("[0-9]+")) {
+                    throw new IllegalArgumentException("Content-Length must be a valid integer.");
+                }
+                long declaredLength;
+                try {
+                    declaredLength = Long.parseLong(contentLength);
+                } catch (NumberFormatException exception) {
+                    throw new IllegalArgumentException("Content-Length must be a valid integer.", exception);
+                }
+                if (declaredLength > MAX_REQUEST_BODY_BYTES) {
+                    throw new RequestBodyTooLargeException();
+                }
+            }
+
+            byte[] body = requestBody.readNBytes(MAX_REQUEST_BODY_BYTES + 1);
+            if (body.length > MAX_REQUEST_BODY_BYTES) {
+                throw new RequestBodyTooLargeException();
+            }
+            return body;
         }
     }
 
@@ -333,5 +364,9 @@ public class ApplicationServer {
     }
 
     private record HttpResponse(int statusCode, byte[] body, String contentType) {
+    }
+
+    private static final class RequestBodyTooLargeException extends IOException {
+        private static final long serialVersionUID = 1L;
     }
 }
