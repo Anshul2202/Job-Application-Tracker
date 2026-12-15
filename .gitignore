@@ -14,3 +14,7 @@
 .project
 .settings/
 .vscode/
+
+.env
+.env.*
+!.env.example
