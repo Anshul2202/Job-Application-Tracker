@@ -1,0 +1,16 @@
+﻿# Maven build output
+/target/
+
+# Java compiled files
+*.class
+
+# Logs
+*.log
+
+# IDE metadata
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
