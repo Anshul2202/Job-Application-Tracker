@@ -64,6 +64,8 @@ public class ApplicationServer {
         } catch (IOException exception) {
             response = errorResponse(400, "Could not read the JSON request body.");
         } catch (SQLException exception) {
+            System.err.printf("Database request failed (SQLState=%s, vendor error code=%d).%n",
+                    exception.getSQLState(), exception.getErrorCode());
             response = errorResponse(500, "Internal server error.");
         } catch (RuntimeException exception) {
             response = errorResponse(500, "Internal server error.");
