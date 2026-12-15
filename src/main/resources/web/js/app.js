@@ -87,6 +87,24 @@ function companyInitials(company) {
     .toUpperCase() || '?';
 }
 
+function createActionIcon(action) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(namespace, 'svg');
+  const path = document.createElementNS(namespace, 'path');
+  icon.setAttribute('viewBox', '0 0 20 20');
+  icon.setAttribute('fill', 'none');
+  icon.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', action === 'edit'
+    ? 'm4 14.8 10.5-10.5 1.6 1.6L5.6 16H4v-1.2ZM12.9 5.9l1.6 1.6'
+    : 'M4.5 6h11M8 6V4.5h4V6m-6.5 0 1 10h7l1-10M8.5 9v4.5M11.5 9v4.5');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '1.4');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
+  icon.append(path);
+  return icon;
+}
+
 function createApplicationRow(application) {
   const row = document.createElement('tr');
   const companyCell = document.createElement('td');
@@ -121,13 +139,13 @@ function createApplicationRow(application) {
   actionCell.className = 'action-cell';
   editButton.className = 'table-edit-button';
   editButton.type = 'button';
-  editButton.textContent = 'Edit';
+  editButton.append(createActionIcon('edit'), document.createTextNode('Edit'));
   editButton.dataset.applicationId = String(application.id);
   editButton.setAttribute('aria-label', `Edit ${application.company || 'application'}`);
   editButton.addEventListener('click', (event) => openApplicationDialogForEdit(application, event.currentTarget));
   deleteButton.className = 'table-delete-button';
   deleteButton.type = 'button';
-  deleteButton.textContent = 'Delete';
+  deleteButton.append(createActionIcon('delete'), document.createTextNode('Delete'));
   deleteButton.dataset.applicationId = String(application.id);
   deleteButton.setAttribute('aria-label', `Delete ${application.company || 'application'}`);
   deleteButton.addEventListener('click', (event) => openDeleteConfirmation(application, event.currentTarget));
