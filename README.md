@@ -1,5 +1,7 @@
 # Career Ledger
 
+**Live app:** [job-application-tracker-production-77818524.up.railway.app](https://job-application-tracker-production-77818524.up.railway.app/)
+
 **A clear, local workspace for tracking every step of your job search.**
 
 Career Ledger keeps application details and progress in one place. Record a role, update its status as conversations move forward, and use search and filters to find the opportunities you need to follow up on.
@@ -135,7 +137,7 @@ The Exec plugin version is declared in `pom.xml` and runs with the project's run
 
 ### Railway deployment configuration
 
-`railway.toml` configures Railway to build with `mvn -B package`, start the application with Maven Exec, and use `/` as its health check. The server listens on `0.0.0.0` and reads Railway's `PORT` variable; when `PORT` is absent, it uses `8080`.
+`railway.toml` configures Railway to build with `mvn -B package`, start the shaded executable JAR, and use `/` as its health check. The server listens on `0.0.0.0` and reads Railway's `PORT` variable; when `PORT` is absent, it uses `8080`.
 
 Before deploying, add these variables to the Railway application service:
 
@@ -190,7 +192,7 @@ API resource responses use JSON with UTF-8 encoding; successful CORS preflight r
 - The service enforces limits that match the schema and accepts only HTTP(S) job URLs.
 - Request bodies are read with a 64 KiB bound, including chunked requests.
 - Static serving is restricted to the index page and `.css`/`.js` resources under the classpath `web` directory. The server rejects traversal paths and does not expose arbitrary classpath resources.
-- The HTTP server binds to loopback (`127.0.0.1`) rather than all network interfaces.
+- The HTTP server binds to `0.0.0.0` for Railway and defaults to port `8080` for local development.
 
 ## Future ideas
 
